@@ -147,7 +147,7 @@ async function loadUniqueVisitors(){
     if(!response.ok)throw new Error('Analytics unavailable');
     const data=await response.json();
     if(!data.ok)throw new Error('Analytics unavailable');
-    output.textContent='👥 Người dùng duy nhất: '+Number(data.uniqueVisitors).toLocaleString('vi-VN');
+    output.textContent='👁️ '+Number(data.uniqueVisitors).toLocaleString('vi-VN');
   }catch{
     output.textContent='Thống kê lượt truy cập hiện không khả dụng.';
   }

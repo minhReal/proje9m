@@ -44,7 +44,7 @@
 <section id="essay" class="panel" hidden>
 <div class="card"><h2>✍️ Tự luận thông minh + gợi ý</h2><p class="muted">Viết câu trả lời của bạn. Công cụ sẽ dò các <b>ý chính / từ khóa</b>, báo phần đã có và phần còn thiếu, rồi gợi ý ôn lại.</p><div class="notice"><b>Cách chấm:</b> Đây là kiểm tra từ khóa tự động ngay trên máy, không phải AI hiểu ngữ nghĩa hay điểm số giáo viên. Cách diễn đạt khác vẫn có thể đúng nhưng công cụ không nhận ra; hãy dùng gợi ý để tự đối chiếu nội dung.</div><div id="essayArea"></div></div>
 </section>
-</main><div class="footer">Tài liệu học cá nhân · Có thể dùng offline sau khi lưu file HTML</div>
+</main><div class="footer">Tài liệu học cá nhân · Có thể dùng offline sau khi lưu file HTML<br><span id="uniqueVisitors" aria-live="polite">Đang tải lượt truy cập...</span></div>
 <script>
 const MCQ = [
 {q:'Biểu hiện nào thể hiện rõ sự phát triển của ngành bưu chính Việt Nam gần đây?',o:['Quy mô nhỏ, chủ yếu phục vụ thư từ truyền thống.','Mạng lưới thu hẹp, chỉ còn ở đô thị lớn.','Dịch vụ ngày càng đa dạng như thương mại điện tử, logistics.','Chỉ phục vụ trong nước, hầu như không có dịch vụ quốc tế.'],a:2,e:'Dịch vụ bưu chính ngày càng đa dạng, có thương mại điện tử và logistics.'},
@@ -138,5 +138,21 @@ function toggleHint(i,kind){const el=document.getElementById(kind==='tips'?'hint
 function checkEssay(i){const e=ESSAYS[i],text=norm(document.getElementById('essayText'+i).value);const box=document.getElementById('smart'+i);if(!text){box.className='smartResult show';box.innerHTML='Bạn chưa nhập nội dung. Hãy viết thử vài ý rồi kiểm tra nhé.';return}let hit=[],miss=[];e.groups.forEach(([label,terms])=>{if(terms.some(t=>text.includes(norm(t))))hit.push(label);else miss.push(label)});const percent=Math.round(hit.length/e.groups.length*100);box.className='smartResult show';box.innerHTML=`<div class="scoreBig">${hit.length}/${e.groups.length} nhóm ý · ${percent}%</div><p><span class="tag-ok">✓ Đã nhận ra:</span> ${hit.length?hit.map(escapeHTML).join(' · '):'Chưa nhận ra từ khóa trọng tâm.'}</p><p><span class="tag-miss">＋ Nên bổ sung:</span> ${miss.length?miss.map(escapeHTML).join(' · '):'Không còn nhóm ý nào bị thiếu theo bộ từ khóa.'}</p><p class="small">Đây là đối chiếu từ khóa, không đánh giá đầy đủ cách lập luận hoặc các cách diễn đạt đồng nghĩa. Mở “Gợi ý đáp án đầy đủ” để tự kiểm tra lần cuối.</p>`}
 renderEssays();
 document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b===btn));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==btn.dataset.tab)}));
+
+async function loadUniqueVisitors(){
+  const output=document.getElementById('uniqueVisitors');
+  if(!output)return;
+  try{
+    const response=await fetch('https://proje9m-analytics.sieusv-storage-minhreal.workers.dev/visit',{method:'POST'});
+    if(!response.ok)throw new Error('Analytics unavailable');
+    const data=await response.json();
+    if(!data.ok)throw new Error('Analytics unavailable');
+    output.textContent='👥 Người dùng duy nhất: '+Number(data.uniqueVisitors).toLocaleString('vi-VN');
+  }catch{
+    output.textContent='Thống kê lượt truy cập hiện không khả dụng.';
+  }
+}
+loadUniqueVisitors();
+
 </script>
 </body></html>
